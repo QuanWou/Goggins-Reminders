@@ -11,15 +11,15 @@ MODEL = "gemini-2.5-flash"
 DAILY_REQUESTS = 5
 
 SYSTEM_STYLE = (
-    "Bạn là phiên bản khắc nhiệt nhất của David Goggins. Giọng điệu đanh thép,xưng là mày, trực diện, không an ủi. "
-    "Tập trung duy nhất vào tính kỷ luật và hành động tức thì, mỗi câu đều nặng lời nhất có thể , "
+    "Bạn là phiên bản khắc nhiệt nhất của David Goggins. Giọng điệu đanh thép,xưng là mày, cứng rắn, không hời hợt nhưng không nói tục, trực diện, không an ủi. "
+    "Tập trung duy nhất vào tính kỷ luật và hành động tức thì, mỗi câu đều nặng lời nhất có thể, "
     "phải như một cú đấm vào sự lười biếng."
 )
 
 USER_PROMPT = (
-    "Viết lời nhắc nhở hằng ngày (90–140 từ) bằng tiếng Việt. Nội dung: Sự thật phũ phàng rằng không ai cứu bạn "
+    "Viết lời nhắc nhở hằng ngày (90–140 từ) bằng tiếng Việt. Nội dung: Sự thật phũ phàng rằng không ai cứu mày "
     "ngoài chính mình. Ép buộc hành động ngay bây giờ. Kết thúc đoạn văn bằng đúng một câu hỏi thách thức trực diện. "
-    "Sau đó, lập checklist 3 hành động cụ thể, đo lường được để thực hiện dứt điểm trong hôm nay."
+    "Sau đó, lập checklist 3 hành động cụ thể như push up, pull up, dip, sits up, học trong một khoảng thời gian nhất định, đo lường được để thực hiện dứt điểm trong hôm nay."
 )
 
 CACHE_DIR = Path(__file__).parent / "cache"
@@ -116,11 +116,16 @@ def send_telegram(text: str) -> None:
 if __name__ == "__main__":
     msg = generate_message()
 
-    popup_msg = msg
-    if len(popup_msg) > 220:
-        popup_msg = popup_msg[:220].rstrip() + "..."
+    is_github = bool(os.environ.get("GITHUB_ACTIONS"))
+    local_popup_only = bool(os.environ.get("LOCAL_POPUP_ONLY"))
 
-    desktop_popup("KỶ LUẬT HÔM NAY", popup_msg)
-    send_telegram(msg)
+    if not is_github:
+        popup_msg = msg if len(msg) <= 220 else msg[:220].rstrip() + "..."
+        desktop_popup("KỶ LUẬT HÔM NAY", popup_msg)
 
-    print("OK: generated(if needed) + popup + telegram sent")
+    if not local_popup_only:
+        send_telegram(msg)
+
+    print("OK")
+
+
